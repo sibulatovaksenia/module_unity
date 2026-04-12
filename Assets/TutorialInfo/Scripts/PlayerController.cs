@@ -5,94 +5,88 @@ public class PlayerController : MonoBehaviour
 {
     public float forwardSpeed = 5f;
     public float sideSpeed = 5f;
-    public float jumpForce = 7f;
-
-    public float normalSpeed = 5f;
+    public float jumpForce = 4f;
     public float boostSpeed = 10f;
     public float boostDuration = 3f;
-    private float boostTimer = 0f;
 
-    private Rigidbody rb;
-    private Vector3 startPosition;
-    private bool isGrounded = true;
+    Rigidbody rb;
+    Vector3 startPos;
+    bool grounded = true;
+    float boostTimer;
+    float normalSpeed;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        startPosition = transform.position;
+        startPos = transform.position;
         normalSpeed = forwardSpeed;
 
-        // «упин€Їмо гравц€ при програш≥
-        GameStorage.OnPlayerLose += StopPlayer;
-    }
-
-    void OnDestroy()
-    {
-        GameStorage.OnPlayerLose -= StopPlayer;
+        GameManager.Instance.OnGameOver += StopPlayer;
     }
 
     void Update()
     {
-        // якщо гра зак≥нчена Ч н≥чого не робимо
-        if (GameStorage.Instance.gameOver) return;
+        if (GameManager.Instance.IsGameOver) return;
+       
+        float x = 0f;
 
-        transform.Translate(Vector3.forward * forwardSpeed * Time.deltaTime);
-
-        float moveX = 0f;
-        if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)
-            moveX = -1f;
-        if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
-            moveX = 1f;
-
-        transform.Translate(Vector3.right * moveX * sideSpeed * Time.deltaTime);
-
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && isGrounded)
+        if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) x = -1f;
+        if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) x = 1f;
+        
+        Vector3 move = Vector3.forward * forwardSpeed + Vector3.right * x * sideSpeed;
+        rb.MovePosition(rb.position + move * Time.deltaTime);
+        
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && grounded)
         {
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-            isGrounded = false;
+            grounded = false;
         }
 
-        if (Keyboard.current.leftShiftKey.wasPressedThisFrame && boostTimer <= 0f)
+        if (Keyboard.current.leftShiftKey.isPressed)
         {
-            boostTimer = boostDuration;
             forwardSpeed = boostSpeed;
+        }
+        else
+        {
+            forwardSpeed = normalSpeed;
         }
 
         if (boostTimer > 0f)
         {
             boostTimer -= Time.deltaTime;
-            if (boostTimer <= 0f)
-                forwardSpeed = normalSpeed;
+            if (boostTimer <= 0f) forwardSpeed = normalSpeed;
         }
 
-        if (transform.position.y < -5f)
-            ResetToStart();
+        if (transform.position.y < -5f) ResetPos();
     }
 
-    void OnCollisionEnter(Collision collision)
+    void OnCollisionEnter(Collision col)
     {
-        if (collision.gameObject.CompareTag("Ground"))
-            isGrounded = true;
+        if (col.contacts[0].normal.y > 0.5f)
+            grounded = true;
     }
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Coin") || other.CompareTag("Trap"))
-            return; // обробл€Їтьс€ в ≥нших скриптах
+        if (other.CompareTag("Finish"))
+        {
+            GameManager.Instance.FinishGame();
+        }
+    }
 
-        forwardSpeed = 0f;
-        sideSpeed = 0f;
+    void ResetPos()
+    {
+        boostTimer = 0f;
+        forwardSpeed = normalSpeed;
+        transform.position = startPos;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
     }
 
     void StopPlayer()
     {
         forwardSpeed = 0f;
         sideSpeed = 0f;
-    }
-
-    void ResetToStart()
-    {
-        transform.position = startPosition;
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
     }
