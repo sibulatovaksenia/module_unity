@@ -1,12 +1,21 @@
 ﻿using UnityEngine;
 using System;
 using System.IO;
+using System.Collections.Generic;
+
+[Serializable]
+public class RecordEntry
+{
+    public string login;
+    public int coins;
+    public float time;
+    public int collisions;
+}
 
 [Serializable]
 public class SaveData
 {
-    public int bestCoins;
-    public float bestTime;
+    public List<RecordEntry> records = new List<RecordEntry>();
 }
 
 public class GameManager : MonoBehaviour
@@ -22,46 +31,43 @@ public class GameManager : MonoBehaviour
     public int Collisions { get; private set; }
     public float Timer { get; private set; }
     public bool IsGameOver { get; private set; }
+    public bool IsWin { get; private set; }
+    public string CurrentLogin { get; set; } = "Player";
 
-    public int BestCoins { get; private set; }
-    public float BestTime { get; private set; }
+    public List<RecordEntry> Records { get; private set; } = new List<RecordEntry>();
 
     public event Action OnGameOver;
+    public event Action OnCoinCollected;
+    public event Action OnLifeLost;
 
     string SavePath => Application.persistentDataPath + "/save.json";
 
     void Awake()
     {
-
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        Load();
+    }
 
-        Load(); 
-        Reset();
-
-        OnGameOver += PrintGameOver;
+    public void StartSession()
+    {
+        ResetSession();
     }
 
     void Update()
     {
         if (IsGameOver) return;
-
         Timer += Time.deltaTime;
-
-        if (Timer >= timeLimit)
-            Lose();
+        if (Timer >= timeLimit) Lose();
     }
 
-    void OnApplicationQuit()
-    {
-        Save(); 
-    }
+    void OnApplicationQuit() => Save();
 
     public void AddCoin()
     {
         Coins++;
-        Debug.Log("Монет: " + Coins);
+        OnCoinCollected?.Invoke();
     }
 
     public void LoseLife()
@@ -69,73 +75,70 @@ public class GameManager : MonoBehaviour
         if (IsGameOver) return;
         Lives--;
         Collisions++;
-        Debug.Log("Життів: " + Lives);
+        OnLifeLost?.Invoke();
         if (Lives <= 0) Lose();
-    }
-
-
-    void Lose()
-    {
-        if (IsGameOver) return;
-        IsGameOver = true;
-
-        if (Coins > BestCoins)
-        {
-            BestCoins = Coins;
-            BestTime = Timer;
-        }
-
-        Save();
-        OnGameOver?.Invoke();
-    }
-
-    void PrintGameOver()
-    {
-        Debug.Log("====== GAME OVER ======");
-        Debug.Log("Монет зібрано: " + Coins);
-        Debug.Log("Час: " + Timer.ToString("F1") + " с");
-        Debug.Log("Зіткнень: " + Collisions);
-        Debug.Log("Рекорд: " + BestCoins + " монет за " + BestTime.ToString("F1") + " с");
     }
 
     public void FinishGame()
     {
         if (IsGameOver) return;
-
+        IsWin = true;
         IsGameOver = true;
-
-        if (Coins > BestCoins)
-        {
-            BestCoins = Coins;
-            BestTime = Timer;
-        }
-
-        Save();
+        AddRecord();
         OnGameOver?.Invoke();
-
-        Debug.Log("YOU WIN");
     }
 
-    void Reset()
+    public void RestartGame()
     {
-        Lives = startLives;
-        Coins = 0;
-        Collisions = 0;
-        Timer = 0f;
-        IsGameOver = false;
+        ResetSession();
+        UnityEngine.SceneManagement.SceneManager.LoadScene(
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+    }
+
+    public void QuitGame()
+    {
+        Save();
+        Application.Quit();
+    }
+
+    void Lose()
+    {
+        if (IsGameOver) return;
+        IsGameOver = true;
+        IsWin = false;
+        AddRecord();
+        OnGameOver?.Invoke();
+    }
+
+    void AddRecord()
+    {
+        Records.Add(new RecordEntry
+        {
+            login = CurrentLogin,
+            coins = Coins,
+            time = Mathf.Round(Timer * 10f) / 10f,
+            collisions = Collisions
+        });
+        Records.Sort((a, b) =>
+            a.coins != b.coins ? b.coins - a.coins : a.time.CompareTo(b.time));
+        Save();
+    }
+
+    void ResetSession()
+    {
+        Lives = startLives; Coins = 0; Collisions = 0;
+        Timer = 0f; IsGameOver = false; IsWin = false;
     }
 
     void Save()
     {
-        var d = new SaveData { bestCoins = BestCoins, bestTime = BestTime };
-        File.WriteAllText(SavePath, JsonUtility.ToJson(d, true));
+        File.WriteAllText(SavePath, JsonUtility.ToJson(new SaveData { records = Records }, true));
     }
 
     void Load()
     {
         if (!File.Exists(SavePath)) return;
         var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-        BestCoins = d.bestCoins;
-        BestTime = d.bestTime;
+        if (d?.records != null) Records = d.records;
     }
 }
