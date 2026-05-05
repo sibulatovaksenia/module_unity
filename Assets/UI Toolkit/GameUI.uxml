@@ -1,6 +1,5 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements"
-         xmlns:uie="UnityEditor.UIElements">
-    <Style src="GameUI.uss"/>
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/GameUi.uss?fileID=7433441132597879392&amp;guid=2c3143ee4050f134f8a20e21cbd8beac&amp;type=3#GameUi"/>
     <ui:VisualElement name="LoginScreen" class="fullscreen overlay">
         <ui:VisualElement class="center-box">
             <ui:Label text="Введіть логін" class="title-label"/>
@@ -9,33 +8,29 @@
             <ui:Button name="StartButton" text="Грати" class="menu-button"/>
         </ui:VisualElement>
     </ui:VisualElement>
-
     <ui:VisualElement name="HudPanel" class="hud-panel">
-        <ui:Label name="TimerLabel"      text="⏱ 0.0с"       class="hud-label"/>
-        <ui:Label name="CoinsLabel"      text=" 0"          class="hud-label"/>
-        <ui:Label name="LivesLabel"      text=" 3"          class="hud-label"/>
+        <ui:Label name="TimerLabel" text="⏱ 0.0с" class="hud-label"/>
+        <ui:Label name="CoinsLabel" text=" 0" class="hud-label"/>
+        <ui:Label name="LivesLabel" text=" 3" class="hud-label"/>
         <ui:Label name="CollisionsLabel" text=" Зіткнень: 0" class="hud-label"/>
     </ui:VisualElement>
-
     <ui:VisualElement name="MainMenuPanel" class="fullscreen overlay">
         <ui:VisualElement class="center-box">
             <ui:Label text="Меню" class="title-label"/>
-            <ui:Button name="RestartButton"     text="Перезапустити" class="menu-button"/>
-            <ui:Button name="RecordsMenuButton" text="Рекорди"       class="menu-button"/>
-            <ui:Button name="QuitButton"        text="Вийти"         class="menu-button quit-button"/>
+            <ui:Button name="RestartButton" text="Перезапустити" class="menu-button"/>
+            <ui:Button name="RecordsMenuButton" text="Рекорди" class="menu-button"/>
+            <ui:Button name="QuitButton" text="Вийти" class="menu-button quit-button"/>
         </ui:VisualElement>
     </ui:VisualElement>
-
     <ui:VisualElement name="GameOverPanel" class="fullscreen overlay">
         <ui:VisualElement class="center-box">
-            <ui:Label name="GameOverTitle" text="ГРА ЗАКІНЧЕНА"  class="title-label"/>
-            <ui:Label name="GameOverStats" text=""               class="stats-label"/>
-            <ui:Button name="RestartGameOverButton"  text="Ще раз"   class="menu-button"/>
-            <ui:Button name="RecordsGameOverButton"  text="Рекорди"  class="menu-button"/>
-            <ui:Button name="QuitGameOverButton"     text="Вийти"    class="menu-button quit-button"/>
+            <ui:Label name="GameOverTitle" text="ГРА ЗАКІНЧЕНА" class="title-label"/>
+            <ui:Label name="GameOverStats" text="" class="stats-label"/>
+            <ui:Button name="RestartGameOverButton" text="Ще раз" class="menu-button"/>
+            <ui:Button name="RecordsGameOverButton" text="Рекорди" class="menu-button"/>
+            <ui:Button name="QuitGameOverButton" text="Вийти" class="menu-button quit-button"/>
         </ui:VisualElement>
     </ui:VisualElement>
-
     <ui:VisualElement name="RecordsPanel" class="fullscreen overlay">
         <ui:VisualElement class="center-box records-box">
             <ui:Label text="Таблиця рекордів" class="title-label"/>
@@ -45,5 +40,4 @@
             <ui:Button name="CloseRecordsButton" text="Закрити" class="menu-button"/>
         </ui:VisualElement>
     </ui:VisualElement>
-
 </ui:UXML>

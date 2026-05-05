@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public class PlayerController : MonoBehaviour
 {
@@ -9,20 +10,34 @@ public class PlayerController : MonoBehaviour
     public float boostSpeed = 10f;
 
     Rigidbody rb;
+    Animator anim;
     Vector3 startPos;
     bool grounded = true;
     float normalSpeed;
 
+    Renderer playerRenderer;
+    Color originalColor;
+    bool isBlinking = false;
+
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        anim = GetComponentInChildren<Animator>();
+        playerRenderer = GetComponentInChildren<Renderer>();
+
         startPos = transform.position;
         normalSpeed = forwardSpeed;
+
+        if (playerRenderer != null)
+            originalColor = playerRenderer.material.color;
+
         GameManager.Instance.OnGameOver += StopPlayer;
+        GameManager.Instance.OnLifeLost += Blink;
     }
 
     void Update()
     {
+        if (!GameManager.Instance.GameStarted) return;
         if (GameManager.Instance.IsGameOver) return;
 
         float x = 0f;
@@ -50,9 +65,13 @@ public class PlayerController : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Finish")) GameManager.Instance.FinishGame();
+        if (other.CompareTag("Finish"))
+        {
+            anim.SetTrigger("Victory");
+            GameManager.Instance.FinishGame();
+        }
+        GameManager.Instance.FinishGame();
         if (other.CompareTag("Trap")) GameManager.Instance.LoseLife();
-        if (other.CompareTag("Coin")) { GameManager.Instance.AddCoin(); Destroy(other.gameObject); }
     }
 
     void ResetPos()
@@ -68,5 +87,35 @@ public class PlayerController : MonoBehaviour
         forwardSpeed = 0f; sideSpeed = 0f;
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
+    }
+    void Blink()
+    {
+        if (!isBlinking)
+            StartCoroutine(BlinkEffect());
+    }
+
+    IEnumerator BlinkEffect()
+    {
+        isBlinking = true;
+
+        for (int i = 0; i < 4; i++)
+        {
+            playerRenderer.material.color = Color.red;
+            yield return new WaitForSeconds(0.15f);
+
+            playerRenderer.material.color = originalColor;
+            yield return new WaitForSeconds(0.15f);
+        }
+
+        isBlinking = false;
+    }
+
+    void OnDestroy()
+    {
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.OnLifeLost -= Blink;
+            GameManager.Instance.OnGameOver -= StopPlayer;
+        }
     }
 }

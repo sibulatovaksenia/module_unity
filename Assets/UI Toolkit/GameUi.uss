@@ -1,6 +1,4 @@
 .fullscreen {
-    position: absolute;
-    left: 0; top: 0; right: 0; bottom: 0;
 }
 
 .overlay {
@@ -11,122 +9,74 @@
 }
 
 .center-box {
-    background-color: rgba(20, 30, 40, 0.95);
     border-radius: 12px;
     padding: 32px;
-    min-width: 360px;
-    align-items: stretch;
 }
 
 .hud-panel {
-    position: absolute;
-    left: 16px; top: 16px;
-    background-color: rgba(0, 0, 0, 0.55);
     border-radius: 8px;
     padding: 10px 16px;
-    display: none;
 }
 
 .hud-label {
-    color: white;
-    font-size: 18px;
-    margin-bottom: 4px;
 }
 
 .title-label {
-    color: #F0C040;
-    font-size: 28px;
-    -unity-font-style: bold;
-    -unity-text-align: upper-center;
-    margin-bottom: 20px;
 }
 
 .stats-label {
-    color: #CCCCCC;
-    font-size: 16px;
-    white-space: normal;
-    -unity-text-align: upper-center;
-    margin-bottom: 16px;
 }
 
 .menu-button {
-    background-color: #2A5FA5;
-    color: white;
-    font-size: 18px;
     border-radius: 8px;
     border-width: 0;
-    margin-top: 8px;
     padding: 12px;
-    cursor: link;
 }
 
 .menu-button:hover {
-    background-color: #3A7FD5;
 }
 
 .quit-button {
-    background-color: #8B2020;
+    background-color: rgb(139, 32, 32);
 }
 
 .quit-button:hover {
-    background-color: #B03030;
 }
 
 .input-field {
-    font-size: 16px;
-    margin-bottom: 8px;
     border-radius: 6px;
     padding: 8px;
-    background-color: rgba(255,255,255,0.1);
-    color: white;
-    border-color: #4A7FB5;
+    border-color: rgb(74, 127, 181);
     border-width: 1px;
 }
 
 .error-label {
-    color: #FF6060;
-    font-size: 14px;
-    margin-bottom: 8px;
-    -unity-text-align: upper-center;
 }
 
 .records-box {
-    min-width: 560px;
 }
 
 .records-scroll {
-    max-height: 400px;
-    margin-bottom: 12px;
 }
 
 .records-container {
-    flex-direction: column;
 }
 
 .record-row {
-    flex-direction: row;
     padding: 6px 4px;
-    border-bottom-width: 1px;
-    border-color: rgba(255,255,255,0.1);
+    border-color: rgba(255, 255, 255, 0.1);
 }
 
 .record-row.header {
-    background-color: rgba(255,255,255,0.1);
     border-radius: 4px;
 }
 
 .record-row.highlight {
-    background-color: rgba(255, 200, 50, 0.2);
 }
 
 .record-cell {
-    color: #DDDDDD;
-    font-size: 15px;
     flex: 1;
-    -unity-text-align: middle-left;
 }
 
 .record-cell.header-cell {
-    color: #F0C040;
-    -unity-font-style: bold;
 }

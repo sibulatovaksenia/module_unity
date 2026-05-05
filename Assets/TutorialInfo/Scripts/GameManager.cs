@@ -32,6 +32,7 @@ public class GameManager : MonoBehaviour
     public float Timer { get; private set; }
     public bool IsGameOver { get; private set; }
     public bool IsWin { get; private set; }
+    public bool GameStarted { get; private set; }
     public string CurrentLogin { get; set; } = "Player";
 
     public List<RecordEntry> Records { get; private set; } = new List<RecordEntry>();
@@ -53,11 +54,12 @@ public class GameManager : MonoBehaviour
     public void StartSession()
     {
         ResetSession();
+        GameStarted = true;
     }
 
     void Update()
     {
-        if (IsGameOver) return;
+        if (IsGameOver || !GameStarted) return;
         Timer += Time.deltaTime;
         if (Timer >= timeLimit) Lose();
     }
@@ -126,8 +128,13 @@ public class GameManager : MonoBehaviour
 
     void ResetSession()
     {
-        Lives = startLives; Coins = 0; Collisions = 0;
-        Timer = 0f; IsGameOver = false; IsWin = false;
+        Lives = startLives;
+        Coins = 0;
+        Collisions = 0;
+        Timer = 0f;
+        IsGameOver = false;
+        IsWin = false;
+        GameStarted = false;
     }
 
     void Save()

@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.UIElements;
 using System.Collections;
+using UnityEngine.InputSystem;
 
 public class UIManager : MonoBehaviour
 {
@@ -87,6 +88,7 @@ public class UIManager : MonoBehaviour
         GameManager.Instance.OnLifeLost += UpdateHUD;
 
         ShowOnly(loginScreen);
+
     }
 
     void Update()
@@ -94,7 +96,7 @@ public class UIManager : MonoBehaviour
         if (IsVisible(hudPanel) && !GameManager.Instance.IsGameOver)
             UpdateTimerLabel();
 
-        if (Input.GetKeyDown(KeyCode.Escape)
+        if (Keyboard.current.escapeKey.wasPressedThisFrame
             && !GameManager.Instance.IsGameOver
             && !IsVisible(loginScreen))
         {
@@ -137,15 +139,15 @@ public class UIManager : MonoBehaviour
     void UpdateHUD()
     {
         var gm = GameManager.Instance;
-        timerLabel.text = $"⏱ {gm.Timer:F1}с";
-        coinsLabel.text = $"🪙 {gm.Coins}";
-        livesLabel.text = $"❤️ {gm.Lives}";
-        collisionsLabel.text = $"💥 Зіткнень: {gm.Collisions}";
+        timerLabel.text = $" {gm.Timer:F1}с";
+        coinsLabel.text = $" Монети: {gm.Coins}";
+        livesLabel.text = $" Житті: {gm.Lives}";
+        collisionsLabel.text = $" Зіткнень: {gm.Collisions}";
     }
 
     void UpdateTimerLabel()
     {
-        timerLabel.text = $"⏱ {GameManager.Instance.Timer:F1}с";
+        timerLabel.text = $" {GameManager.Instance.Timer:F1}с";
     }
 
     void ToggleMainMenu()
